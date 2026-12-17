@@ -3,11 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Tutor</title>
+  <title>Board Guru – Add question</title>
+  <link rel="icon" href="assets/mascot.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Kalam:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/teacher.css">
 </head>
 <body>
-  <!-- This screen is built in a later phase. -->
-  <p>Coming soon.</p>
+  <header class="top-bar">
+    <a href="index.html" class="brand"><img src="assets/mascot.svg" alt=""><span class="app-name">Board Guru</span></a>
+    <nav class="top-links">
+      <a href="teacher.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="page teacher" id="add-page" hidden>
+    <h1>Add a question</h1>
+
+    <form id="question-form" class="card question-form">
+      <div class="form-row">
+        <label>Class
+          <select id="class-level" class="text-input" required>
+            <option value="8">Class 8</option>
+            <option value="9" selected>Class 9</option>
+            <option value="10">Class 10</option>
+          </select>
+        </label>
+        <label>Subject
+          <select id="subject" class="text-input" required>
+            <option>Maths</option>
+            <option>Science</option>
+          </select>
+        </label>
+      </div>
+
+      <label>Chapter (optional)
+        <input id="chapter" class="text-input" type="text" maxlength="120" placeholder="e.g. Triangles">
+      </label>
+
+      <div class="photo-box">
+        <button id="photo-button" type="button" class="button button-secondary">📷 Add a photo of the question</button>
+        <input id="photo-input" type="file" accept="image/*" hidden>
+        <img id="photo-preview" alt="Question photo" hidden>
+        <p id="photo-status" class="small-note" hidden></p>
+      </div>
+
+      <label>Question
+        <textarea id="question-text" class="text-input" rows="4" maxlength="2000" required
+                  placeholder="Type the question (or add a photo and it will be filled in for you)"></textarea>
+      </label>
+
+      <label>Your solution / method (optional)
+        <textarea id="teacher-solution" class="text-input" rows="6" maxlength="4000"
+                  placeholder="Write the steps the way you teach them. The tutor will follow YOUR method."></textarea>
+      </label>
+
+      <button id="save-button" class="button button-block" type="submit">Save question</button>
+    </form>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script type="module" src="js/teacher-new.js"></script>
 </body>
 </html>

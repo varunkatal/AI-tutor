@@ -1,9 +1,14 @@
-// Main flow of the tutor screen.
+// Main flow of the tutor screen (learn.html?session=ID).
 // Phase 1: text chat. Phase 2: voice. Phase 3-4: whiteboard and diagrams.
-// Phase 5: questions from a photo, photos with messages, and the "I have a doubt" button.
+// Phase 5: photos with messages and the "I have a doubt" button.
+// Phase 6: every lesson is saved, so it can be continued later. Phase 7: notes as a PDF.
 
-import { askTutor, readQuestionPhoto } from "./tutor-api.js";
+import { askTutor } from "./tutor-api.js";
 import { compressPhoto } from "./photo.js";
+import { supabase, requireLogin } from "./supabase.js";
+import { startSession, photoLink, openLesson } from "./questions.js";
+import { downloadNotes } from "./notes-pdf.js";
+import { showToast, showAppName } from "./ui.js";
 import { isMicSupported, isListening, startListening, stopListening } from "./mic.js";
 import { isSpeakerSupported, speakAll, stopSpeaking, setRate } from "./speaker.js";
 import { initBoard, clearBoard, prepareStep } from "./whiteboard.js";
@@ -13,15 +18,6 @@ const BOARD_FALLBACK_MS = 1500;
 // About how many words the voice says per second at 1x speed (used to time the writing).
 const WORDS_PER_SECOND = 2.5;
 
-// The sample question used until the student picks one from a photo.
-// (In Phase 6 questions will come from the database.)
-const SAMPLE_QUESTION = {
-  class_level: 9,
-  subject: "Maths",
-  question_text: "In a right triangle, the two shorter sides are 6 cm and 8 cm. Find the hypotenuse.",
-  teacher_solution: ""
-};
-
 // The first message sent automatically so the tutor starts teaching.
 const START_MESSAGE = "Hi! Please start teaching me this question.";
 // Sent when the student sends a photo without typing anything.
@@ -29,11 +25,13 @@ const PHOTO_ONLY_MESSAGE = "Please look at my photo.";
 // Put in front of a doubt so the tutor knows it is a doubt, not an answer.
 const DOUBT_PREFIX = "(My own doubt) ";
 
-// The whole conversation, oldest first. Each item: { role: "student" | "tutor", text }.
-let history = [];
+// The lesson (session) shown on this page, and its question. The conversation itself is
+// saved by the server, which also sends the recent history to the AI.
+let sessionId = null;
+let sessionOwner = null; // id of the student whose lesson this is
+let currentQuestion = null;
 let lessonFinished = false;
 let isBusy = false;
-let currentQuestion = SAMPLE_QUESTION;
 let doubtMode = false; // true after tapping "I have a doubt": the next message is a doubt
 let pendingPhoto = null; // a photo waiting to be sent with the next message
 let micLang = localStorage.getItem("micLang") || "en-IN";
@@ -50,12 +48,10 @@ const autoMic = document.getElementById("auto-mic");
 const speedSelect = document.getElementById("speed-select");
 const thinking = document.getElementById("thinking");
 const stepProgress = document.getElementById("step-progress");
-const toast = document.getElementById("toast");
 const doubtButton = document.getElementById("doubt-button");
 const attachButton = document.getElementById("attach-button");
 const attachInput = document.getElementById("attach-input");
 const attachment = document.getElementById("attachment");
-const photoQuestionInput = document.getElementById("photo-question-input");
 
 // ---------- Talking to the tutor ----------
 
@@ -83,7 +79,7 @@ async function sendMessage(text, { showInChat = true, photo = null, isDoubt = fa
   const studentMessage = isDoubt ? DOUBT_PREFIX + text : text;
   let reply;
   try {
-    reply = await askTutor({ question: currentQuestion, history, studentMessage, image: photo });
+    reply = await askTutor({ sessionId, studentMessage, image: photo });
   } catch (error) {
     showToast(error.message);
     if (showInChat) {
@@ -97,9 +93,6 @@ async function sendMessage(text, { showInChat = true, photo = null, isDoubt = fa
     return;
   }
 
-  // The photo itself is only sent once; the history just remembers that there was one.
-  history.push({ role: "student", text: photo ? studentMessage + " [I sent a photo]" : studentMessage });
-  history.push({ role: "tutor", text: JSON.stringify(reply) });
   const playStep = prepareStep(reply);
   addTutorBubble(reply);
   updateProgress(reply);
@@ -295,16 +288,6 @@ function finishLesson() {
   input.placeholder = "Lesson complete. Tap \"Start again\" to repeat.";
 }
 
-// Shows an error message at the bottom of the screen for a few seconds.
-function showToast(message) {
-  toast.textContent = message;
-  toast.hidden = false;
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.hidden = true;
-  }, 6000);
-}
-
 // Keeps the newest message in view.
 function scrollToBottom() {
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
@@ -384,86 +367,102 @@ async function handleAttachPhoto() {
   }
 }
 
-// Runs when the student picks a photo of a NEW question: reads it, then starts the lesson.
-async function handlePhotoQuestion() {
-  const file = photoQuestionInput.files[0];
-  photoQuestionInput.value = "";
-  if (!file) return;
-
-  stopSpeaking();
-  stopListening();
-  thinking.textContent = "Reading your question…";
-  setBusy(true);
-  try {
-    const photo = await compressPhoto(file);
-    const result = await readQuestionPhoto(photo);
-    currentQuestion = {
-      class_level: result.class_level,
-      subject: result.subject,
-      question_text: result.question_text,
-      teacher_solution: ""
-    };
-    showQuestion(photo.previewUrl);
-    setBusy(false);
-    startLesson();
-  } catch (error) {
-    showToast(error.message);
-    setBusy(false);
-  } finally {
-    thinking.textContent = "Tutor is thinking…";
-  }
-}
-
-// Shows the current question (and its photo, if it came from one) at the top of the page.
-function showQuestion(photoUrl) {
+// Shows the question at the top of the side panel (with its photo, if it has one).
+async function showQuestion() {
   document.getElementById("question-label").textContent =
     `Class ${currentQuestion.class_level} · ${currentQuestion.subject}`;
   document.getElementById("question-text").textContent = currentQuestion.question_text;
+  const link = await photoLink(currentQuestion.question_image_url);
   const photo = document.getElementById("question-photo");
-  photo.hidden = !photoUrl;
-  if (photoUrl) photo.src = photoUrl;
+  photo.hidden = !link;
+  if (link) photo.src = link;
 }
 
-// Starts (or restarts) the lesson from step 1.
+// Starts the lesson: the tutor teaches step 1.
 // It must run from a button tap: browsers only allow speech after the user taps something.
 function startLesson() {
-  stopSpeaking();
-  stopListening();
-  history = [];
-  lessonFinished = false;
-  chat.innerHTML = "";
-  clearBoard(currentQuestion.question_text);
-  stepProgress.textContent = "";
   startButton.hidden = true;
   restartButton.hidden = false;
-  setDoubtMode(false);
-  clearAttachment();
-  resetMicButton();
   sendMessage(START_MESSAGE, { showInChat: false });
 }
 
-// Sets up the page when it opens.
-function init() {
-  showQuestion(null);
-  initBoard(document.getElementById("board"));
-  clearBoard(currentQuestion.question_text);
+// "Start again": opens a brand-new lesson on the same question (the old one stays saved).
+async function restartLesson() {
+  stopSpeaking();
+  stopListening();
+  try {
+    openLesson(await startSession(currentQuestion.id));
+  } catch (error) {
+    showToast(error.message);
+  }
+}
 
-  speedSelect.value = localStorage.getItem("speechRate") || "1";
-  handleSpeedChange();
-  setMicLanguage(micLang);
-  showVoiceWarning();
+// Loads this page's lesson and question from the database. Returns false if it can't.
+async function loadLesson() {
+  sessionId = new URLSearchParams(location.search).get("session");
+  if (!sessionId) {
+    location.href = "index.html";
+    return false;
+  }
+  const { data, error } = await supabase.from("sessions").select("*, questions(*)").eq("id", sessionId).single();
+  if (error || !data || !data.questions) {
+    showToast("Lesson not found. Going back home…");
+    setTimeout(() => (location.href = "index.html"), 2000);
+    return false;
+  }
+  currentQuestion = data.questions;
+  sessionOwner = data.student_id;
+  lessonFinished = data.status === "completed";
+  return true;
+}
 
+// Shows a lesson that was started before: every step on the board (without animation)
+// and every message in the chat. Returns true if there was anything to show.
+async function showSavedMessages() {
+  const { data, error } = await supabase
+    .from("messages")
+    .select("role, content")
+    .eq("session_id", sessionId)
+    .order("created_at", { ascending: true });
+  if (error) {
+    showToast("Could not load the saved lesson: " + error.message);
+    return false;
+  }
+  let lastReply = null;
+  for (const message of data) {
+    if (message.role === "tutor") {
+      prepareStep(message.content)(0); // 0 = show at once, no writing animation
+      addTutorBubble(message.content);
+      lastReply = message.content;
+    } else if (!message.content.auto) {
+      addSavedStudentBubble(message.content);
+    }
+  }
+  if (lastReply) updateProgress(lastReply);
+  return data.length > 0;
+}
+
+// Shows a saved student message (photos are not stored, so a note is shown instead).
+function addSavedStudentBubble(content) {
+  const isDoubt = content.text.startsWith(DOUBT_PREFIX);
+  const text = isDoubt ? content.text.slice(DOUBT_PREFIX.length) : content.text;
+  addStudentBubble((content.had_photo ? "📷 " : "") + text, null, isDoubt);
+}
+
+// Connects every button on the page to what it does.
+function connectButtons() {
   form.addEventListener("submit", handleSubmit);
   doubtButton.addEventListener("click", handleDoubtClick);
   attachButton.addEventListener("click", () => attachInput.click());
   attachInput.addEventListener("change", handleAttachPhoto);
   document.getElementById("attachment-remove").addEventListener("click", clearAttachment);
-  document.getElementById("photo-question-button").addEventListener("click", () => photoQuestionInput.click());
-  photoQuestionInput.addEventListener("change", handlePhotoQuestion);
   micButton.addEventListener("click", handleMicClick);
   startButton.addEventListener("click", startLesson);
-  restartButton.addEventListener("click", startLesson);
+  restartButton.addEventListener("click", restartLesson);
   speedSelect.addEventListener("change", handleSpeedChange);
+  document.getElementById("notes-button").addEventListener("click", () => {
+    downloadNotes(document.getElementById("board"), currentQuestion).catch((error) => showToast(error.message));
+  });
   document.getElementById("stop-button").addEventListener("click", () => {
     stopSpeaking();
     stopListening();
@@ -477,4 +476,36 @@ function init() {
   });
 }
 
-init();
+// Sets up the page when it opens.
+async function init() {
+  showAppName();
+  const login = await requireLogin();
+  if (!login || !(await loadLesson())) return;
+
+  speedSelect.value = localStorage.getItem("speechRate") || "1";
+  handleSpeedChange();
+  setMicLanguage(micLang);
+  showVoiceWarning();
+  connectButtons();
+
+  initBoard(document.getElementById("board"));
+  clearBoard(currentQuestion.question_text);
+  showQuestion();
+
+  const hasMessages = await showSavedMessages();
+  if (login.user.id !== sessionOwner) {
+    // The teacher is looking at a student's lesson: read only.
+    form.hidden = true;
+    doubtButton.hidden = true;
+    startButton.hidden = true;
+    return;
+  }
+  if (hasMessages) {
+    startButton.hidden = true;
+    restartButton.hidden = false;
+    if (lessonFinished) finishLesson();
+    setBusy(false);
+  }
+}
+
+init().catch((error) => showToast(error.message));

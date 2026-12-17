@@ -3,11 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Tutor</title>
+  <title>Board Guru – Teacher</title>
+  <link rel="icon" href="assets/mascot.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Kalam:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/teacher.css">
 </head>
 <body>
-  <!-- This screen is built in a later phase. -->
-  <p>Coming soon.</p>
+  <header class="top-bar">
+    <a href="index.html" class="brand"><img src="assets/mascot.svg" alt=""><span class="app-name">Board Guru</span></a>
+    <nav class="top-links">
+      <a href="index.html">Home</a>
+      <button id="logout-button" class="link-button" type="button">Log out</button>
+    </nav>
+  </header>
+
+  <main class="page teacher" id="dashboard" hidden>
+    <div class="teacher-heading">
+      <h1>Teacher dashboard</h1>
+      <a href="teacher-new.html" class="button">+ Add question</a>
+    </div>
+
+    <section class="stat-row" aria-label="Summary">
+      <div class="stat"><span id="stat-students" class="stat-number">0</span><span class="stat-label">Students</span></div>
+      <div class="stat"><span id="stat-lessons" class="stat-number">0</span><span class="stat-label">Lessons</span></div>
+      <div class="stat"><span id="stat-completed" class="stat-number">0</span><span class="stat-label">Completed</span></div>
+      <div class="stat"><span id="stat-wrong" class="stat-number">0</span><span class="stat-label">Wrong answers</span></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Where students get stuck</h2>
+      <p class="small-note">For each question: the steps with the most wrong answers.</p>
+      <div id="stuck-list"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Recent lessons</h2>
+      <div class="table-wrap">
+        <table class="lesson-table">
+          <thead><tr><th>Student</th><th>Question</th><th>Progress</th><th>Wrong</th><th>Date</th><th></th></tr></thead>
+          <tbody id="lesson-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Your questions</h2>
+      <ul id="question-list" class="item-list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script type="module" src="js/teacher.js"></script>
 </body>
 </html>

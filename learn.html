@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Tutor – Learn</title>
+  <title>Board Guru – Learn</title>
+  <link rel="icon" href="assets/mascot.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Kalam:wght@400;700&family=Caveat&display=swap" rel="stylesheet">
@@ -29,8 +30,10 @@
         <h1 id="question-text" class="question-text"></h1>
         <img id="question-photo" class="question-photo" alt="Photo of the question" hidden>
         <p id="step-progress" class="step-progress"></p>
-        <button id="photo-question-button" type="button" class="button button-small button-secondary">📷 New question from photo</button>
-        <input id="photo-question-input" type="file" accept="image/*" capture="environment" hidden>
+        <div class="learn-links">
+          <a href="index.html" class="button button-small button-secondary">🏠 Home</a>
+          <button id="notes-button" type="button" class="button button-small button-secondary">📄 Download notes</button>
+        </div>
       </header>
 
       <!-- Voice controls: language for the mic, speaking speed, stop, auto-mic -->

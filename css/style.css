@@ -2,7 +2,8 @@
 :root {
   --color-bg: #fdfaf4;
   --color-text: #1f2937;
-  --color-primary: #2563eb;
+  --color-primary: #17694a; /* Board Guru green (like the chalkboard) */
+  --color-accent: #f59e0b; /* saffron, for highlights */
   --color-primary-text: #ffffff;
   --color-error: #dc2626;
   --radius: 12px;
@@ -72,7 +73,7 @@ body {
 /* ---------- Tutor screen (learn.html) ---------- */
 :root {
   --color-tutor-bg: #ffffff;
-  --color-student-bg: #dbeafe;
+  --color-student-bg: #dcfce7;
   --color-correct: #16a34a;
   --color-wrong: #f59e0b;
   --color-muted: #6b7280;
@@ -376,4 +377,287 @@ body {
   .board-diagram {
     max-width: 480px;
   }
+}
+
+/* ---------- Shared pieces for every screen (Phase 6-7) ---------- */
+.toast-info {
+  background: var(--color-primary);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-family: "Kalam", cursive;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.brand img {
+  width: 36px;
+  height: 36px;
+}
+
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.top-links a,
+.link-button {
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.card-title {
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+}
+
+.text-input {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #d1d5db;
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.button-block {
+  display: block;
+  width: 100%;
+}
+
+.button-danger {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+.small-note {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin: 8px 0 0;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+/* ---------- Login ---------- */
+.login-page {
+  max-width: 420px;
+  text-align: center;
+  padding-top: 40px;
+}
+
+.login-mascot {
+  width: 110px;
+  height: 110px;
+}
+
+.brand-title {
+  font-family: "Kalam", cursive;
+  color: var(--color-primary);
+  font-size: 2.4rem;
+  margin: 4px 0 0;
+}
+
+.tagline {
+  color: var(--color-muted);
+  margin-top: 0;
+}
+
+.login-card {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- Home ---------- */
+.greeting {
+  font-size: 1.4rem;
+  margin: 8px 0 16px;
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary);
+  background: #ffffff;
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.subject-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.subject-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 2px solid #e5e7eb;
+  background: #f9fafb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subject-card span {
+  font-size: 2rem;
+}
+
+.subject-card[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: #e8f5ee;
+}
+
+.ask-card {
+  border: 2px solid var(--color-accent);
+}
+
+.ask-input {
+  resize: vertical;
+}
+
+.ask-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ask-button {
+  flex: 1;
+}
+
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius);
+  background: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.list-item:hover {
+  border-color: var(--color-primary);
+}
+
+.list-title {
+  grid-column: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.list-detail {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.list-action {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--color-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Tutor screen extras ---------- */
+.learn-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.learn-links a {
+  text-decoration: none;
+}
+
+/* The off-screen copy of the board that becomes the notes PDF. */
+.notes-sheet {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 780px;
+  padding: 24px;
+  background: #ffffff;
+  font-family: var(--font-main);
+}
+
+.notes-sheet h1 {
+  margin: 0;
+  color: var(--color-primary);
+  font-family: "Kalam", cursive;
+}
+
+.notes-board {
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }

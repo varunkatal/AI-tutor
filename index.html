@@ -3,34 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Tutor</title>
+  <title>Board Guru</title>
+  <link rel="icon" href="assets/mascot.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Kalam:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="page">
-    <h1>AI Tutor</h1>
-    <p>Setup works! The home screen is built in Phase 7.</p>
-    <button id="check-server" class="button">Check the server</button>
-    <p id="server-result"></p>
+  <header class="top-bar">
+    <a href="index.html" class="brand"><img src="assets/mascot.svg" alt=""><span class="app-name">Board Guru</span></a>
+    <nav class="top-links">
+      <a id="teacher-link" href="teacher.html" hidden>Teacher</a>
+      <button id="logout-button" class="link-button" type="button">Log out</button>
+    </nav>
+  </header>
+
+  <main class="page home" id="home" hidden>
+    <h1 class="greeting">Hi, <span id="student-name"></span>! 👋</h1>
+
+    <!-- Class and subject -->
+    <section class="card">
+      <h2 class="card-title">Your class</h2>
+      <div class="chip-row" id="class-chips" role="group" aria-label="Class">
+        <button type="button" class="chip" data-class="8">Class 8</button>
+        <button type="button" class="chip" data-class="9">Class 9</button>
+        <button type="button" class="chip" data-class="10">Class 10</button>
+      </div>
+      <div class="subject-cards" id="subject-cards" role="group" aria-label="Subject">
+        <button type="button" class="subject-card" data-subject="Maths"><span>📐</span>Maths</button>
+        <button type="button" class="subject-card" data-subject="Science"><span>🔬</span>Science</button>
+      </div>
+    </section>
+
+    <!-- Ask anything -->
+    <section class="card ask-card">
+      <h2 class="card-title">Ask anything</h2>
+      <textarea id="ask-input" class="text-input ask-input" rows="3" maxlength="1000"
+                placeholder="Type your question, tap 🎤 to speak, or 📷 to snap it"></textarea>
+      <div class="ask-actions">
+        <button id="ask-mic" class="button icon-button mic-button" type="button" aria-label="Speak your question">🎤</button>
+        <button id="ask-photo" class="button icon-button" type="button" aria-label="Photo of a question">📷</button>
+        <input id="ask-photo-input" type="file" accept="image/*" capture="environment" hidden>
+        <button id="ask-button" class="button ask-button" type="button">Teach me ▶</button>
+      </div>
+      <p id="ask-status" class="small-note" hidden></p>
+    </section>
+
+    <!-- Teacher's questions for the chosen class and subject -->
+    <section class="card">
+      <h2 class="card-title">Practice questions <span id="practice-label" class="muted"></span></h2>
+      <ul id="practice-list" class="item-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Continue learning</h2>
+      <ul id="continue-list" class="item-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Doubt history</h2>
+      <ul id="history-list" class="item-list"></ul>
+    </section>
   </main>
 
-  <script type="module">
-    // Asks the /api/tutor function if it is running, and shows the answer on the page.
-    async function checkServer() {
-      const result = document.getElementById("server-result");
-      try {
-        const response = await fetch("/api/tutor");
-        const data = await response.json();
-        result.textContent = data.message;
-      } catch (error) {
-        result.textContent = "Server not reachable: " + error.message;
-      }
-    }
-
-    document.getElementById("check-server").addEventListener("click", checkServer);
-  </script>
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script type="module" src="js/home.js"></script>
 </body>
 </html>

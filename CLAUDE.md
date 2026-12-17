@@ -35,7 +35,8 @@ checks the answer, gives hints, and answers the student's own doubts mid-lesson.
 - The **Gemini API key** lives only in environment variables (`.env` locally, Vercel settings online).
   It must **never** appear in any file under the site root that the browser loads (`*.html`, `/js`, `/css`).
 - Only files in `/api` may read `process.env`.
-- The Supabase **anon key** may be in `js/config.js`. The Supabase **service role key** must never reach the browser.
+- The Supabase **publishable key** (new name for the anon key) may be in `js/config.js`. The Supabase **secret key**
+  (new name for the service role key, env var `SUPABASE_SECRET_KEY`) must never reach the browser; only `/api` uses it.
 - Turn on **Row Level Security** for every Supabase table.
 - `expected_answer` from the AI reply must be **removed on the server** before the reply is sent to the browser.
 - Clean any AI-generated SVG with **DOMPurify** before inserting it into the page.
@@ -43,11 +44,12 @@ checks the answer, gives hints, and answers the student's own doubts mid-lesson.
 
 ## Folder structure
 ```
-*.html            one file per screen (index, login, learn, teacher, teacher-new)
+*.html            one file per screen (index, login, learn, teacher, teacher-new). App name: Board Guru
 css/              style.css (shared), whiteboard.css, teacher.css
 js/               one ES module per feature (learn, whiteboard, diagram, mic, speaker, notes-pdf, ...)
 api/              tutor.js (Vercel function) + _prompts/tutor.js (system prompt + JSON schema)
 api/_providers/   gemini.js (now). Keep AI calls here so another provider can be added later.
+api/_db/          supabase.js: server-side Supabase REST helpers (secret key).
                   Helper folders in /api start with `_` so Vercel does not turn them into public endpoints.
 supabase/         schema.sql
 assets/           mascot, icons

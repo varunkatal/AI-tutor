@@ -70,7 +70,16 @@ export function prepareStep(reply) {
 }
 
 // Writes the lines one after another, then shows the diagram.
+// totalMs = 0 means "show everything at once" (used for saved lessons).
 async function writeStep(lineElements, diagramHolder, totalMs) {
+  if (totalMs === 0) {
+    for (const element of [...lineElements, diagramHolder].filter(Boolean)) {
+      element.classList.remove("board-hidden");
+    }
+    scrollBoardTo(lineElements[lineElements.length - 1] || diagramHolder);
+    return;
+  }
+
   const totalChars = lineElements.reduce((sum, el) => sum + el.dataset.chars.length, 0) || 1;
 
   for (const element of lineElements) {

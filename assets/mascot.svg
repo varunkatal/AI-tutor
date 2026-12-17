@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Board Guru owl">
+  <!-- Board Guru mascot: a friendly owl holding a stick of chalk (original drawing) -->
+  <ellipse cx="60" cy="72" rx="38" ry="40" fill="#17694a"/>
+  <ellipse cx="60" cy="82" rx="24" ry="26" fill="#e8f5ee"/>
+  <path d="M26 42 L34 18 L46 36 Z" fill="#17694a"/>
+  <path d="M94 42 L86 18 L74 36 Z" fill="#17694a"/>
+  <circle cx="44" cy="52" r="15" fill="#ffffff"/>
+  <circle cx="76" cy="52" r="15" fill="#ffffff"/>
+  <circle cx="46" cy="54" r="7" fill="#1f2937"/>
+  <circle cx="74" cy="54" r="7" fill="#1f2937"/>
+  <circle cx="48" cy="51" r="2.2" fill="#ffffff"/>
+  <circle cx="76" cy="51" r="2.2" fill="#ffffff"/>
+  <path d="M55 64 L65 64 L60 73 Z" fill="#f59e0b"/>
+  <path d="M50 92 Q60 99 70 92" stroke="#17694a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="86" y="74" width="26" height="8" rx="3" transform="rotate(-35 99 78)" fill="#ffffff" stroke="#cbd5e1"/>
+  <ellipse cx="88" cy="86" rx="9" ry="7" fill="#17694a"/>
+</svg>

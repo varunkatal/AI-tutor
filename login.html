@@ -3,11 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Tutor</title>
+  <title>Board Guru – Log in</title>
+  <link rel="icon" href="assets/mascot.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Kalam:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- This screen is built in a later phase. -->
-  <p>Coming soon.</p>
+  <main class="page login-page">
+    <img src="assets/mascot.svg" alt="" class="login-mascot">
+    <h1 class="brand-title app-name">Board Guru</h1>
+    <p class="tagline">Your step-by-step tutor for Class 8–10</p>
+
+    <form id="login-form" class="card login-card">
+      <label for="email">Your email</label>
+      <input id="email" class="text-input" type="email" required autocomplete="email" placeholder="name@example.com">
+      <button id="login-button" class="button button-block" type="submit">Send me a login link</button>
+      <p class="small-note">No password needed. We email you a link; tap it to log in.</p>
+    </form>
+
+    <div id="sent-message" class="card login-card" hidden>
+      <h2>Check your email 📬</h2>
+      <p>We sent a login link to <strong id="sent-email"></strong>. Open it on <strong>this</strong> device.</p>
+      <p class="small-note">Not there? Look in Spam, or wait a minute and try again.</p>
+      <button id="try-again" class="button button-secondary" type="button">Use a different email</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script type="module" src="js/login.js"></script>
 </body>
 </html>
