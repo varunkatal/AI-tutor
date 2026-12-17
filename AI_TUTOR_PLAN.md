@@ -304,9 +304,9 @@ ai-tutor/
 
 ### Phase 2 – Voice
 > Decided 17 Dec 2026: phone testing needs an `https` link, so make a Vercel preview deploy in this phase.
-- [ ] `mic.js`: tap to talk, live transcript, sends it as the student message. Language toggle English/Hindi.
-- [ ] `speaker.js`: speaks `say` then `question`. Buttons: replay step, stop, speed (0.8x / 1x / 1.2x).
-- [ ] Show a clear message if speech recognition isn't supported ("Please open in Chrome").
+- [x] `mic.js`: tap to talk, live transcript, sends it as the student message. Language toggle English/Hindi.
+- [x] `speaker.js`: speaks `say` then `question`. Buttons: replay step, stop, speed (0.8x / 1x / 1.2x).
+- [x] Show a clear message if speech recognition isn't supported ("Please open in Chrome").
 
 **Done when:** a full question can be solved hands-free on an Android phone in Chrome.
 

@@ -17,17 +17,43 @@
       <p id="step-progress" class="step-progress"></p>
     </header>
 
+    <!-- Voice controls: language for the mic, speaking speed, stop, auto-mic -->
+    <section class="voice-controls" aria-label="Voice settings">
+      <div class="toggle-group" role="group" aria-label="Mic language">
+        <button type="button" class="toggle" data-lang="en-IN">English</button>
+        <button type="button" class="toggle" data-lang="hi-IN">हिंदी</button>
+      </div>
+      <label class="speed-label">
+        Speed
+        <select id="speed-select">
+          <option value="0.8">0.8x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.2">1.2x</option>
+        </select>
+      </label>
+      <button id="stop-button" type="button" class="button button-small button-secondary">■ Stop voice</button>
+      <label class="auto-mic-label">
+        <input id="auto-mic" type="checkbox" checked>
+        Mic on after each question
+      </label>
+    </section>
+
+    <p id="voice-warning" class="voice-warning" hidden></p>
+
     <section id="chat" class="chat" aria-live="polite"></section>
+
+    <button id="start-button" class="button start-button" type="button">▶ Start lesson</button>
 
     <p id="thinking" class="thinking" hidden>Tutor is thinking…</p>
 
     <form id="answer-form" class="answer-form">
       <input id="answer-input" class="answer-input" type="text" autocomplete="off"
-             placeholder="Type your answer or doubt…" maxlength="1000">
-      <button id="send-button" class="button" type="submit">Send</button>
+             placeholder="Type or tap the mic…" maxlength="1000" disabled>
+      <button id="mic-button" class="button mic-button" type="button" aria-label="Speak your answer" disabled>🎤</button>
+      <button id="send-button" class="button" type="submit" disabled>Send</button>
     </form>
 
-    <button id="restart-button" class="button button-secondary" type="button">Start again</button>
+    <button id="restart-button" class="button button-secondary" type="button" hidden>Start again</button>
   </main>
 
   <div id="toast" class="toast" role="alert" hidden></div>

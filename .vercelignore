@@ -1,0 +1,7 @@
+# Files that must NOT be uploaded to Vercel (they would become public on the website).
+.env
+.env.*
+!.env.example
+*.md
+supabase/
+.vscode/
