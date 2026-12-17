@@ -1,0 +1,1 @@
+-- Database tables + Row Level Security. Written in Phase 6 (see AI_TUTOR_PLAN.md section 7).

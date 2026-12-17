@@ -1,0 +1,39 @@
+/* Shared styles for every screen. Colours live in variables so they are easy to change. */
+:root {
+  --color-bg: #fdfaf4;
+  --color-text: #1f2937;
+  --color-primary: #2563eb;
+  --color-primary-text: #ffffff;
+  --color-error: #dc2626;
+  --radius: 12px;
+  --font-main: "Poppins", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  line-height: 1.5;
+}
+
+/* Mobile-first: full width on phones, centred column on bigger screens. */
+.page {
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.button {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  font: inherit;
+  cursor: pointer;
+}

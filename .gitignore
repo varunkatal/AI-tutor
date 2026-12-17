@@ -1,0 +1,7 @@
+# Secret keys - never upload
+.env
+.env.local
+# Vercel's local settings folder
+.vercel
+node_modules
+.DS_Store

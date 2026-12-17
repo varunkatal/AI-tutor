@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Tutor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <h1>AI Tutor</h1>
+    <p>Setup works! The home screen is built in Phase 7.</p>
+    <button id="check-server" class="button">Check the server</button>
+    <p id="server-result"></p>
+  </main>
+
+  <script type="module">
+    // Asks the /api/tutor function if it is running, and shows the answer on the page.
+    async function checkServer() {
+      const result = document.getElementById("server-result");
+      try {
+        const response = await fetch("/api/tutor");
+        const data = await response.json();
+        result.textContent = data.message;
+      } catch (error) {
+        result.textContent = "Server not reachable: " + error.message;
+      }
+    }
+
+    document.getElementById("check-server").addEventListener("click", checkServer);
+  </script>
+</body>
+</html>
