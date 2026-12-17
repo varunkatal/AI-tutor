@@ -287,10 +287,10 @@ ai-tutor/
 
 ### Phase 0 – Setup
 - [x] Create the folder structure above with empty files.
-- [ ] Install Node.js (LTS) and the Vercel CLI: `npm i -g vercel`.
+- [x] Install Node.js (LTS) and the Vercel CLI: `npm i -g vercel`.
 - [x] Add `.env` (Gemini key + model), `.env.example`, `.gitignore`, README. *(owner still pastes the key + model into `.env`)*
 - [ ] ~~Create Supabase project, run `supabase/schema.sql`, put URL + anon key in `js/config.js`.~~ *Moved to Phase 6 (decided 17 Dec 2026).*
-- [ ] Run locally with `vercel dev` (serves HTML and `/api` together).
+- [x] Run locally with `vercel dev` (serves HTML and `/api` together).
 
 **Done when:** `vercel dev` runs and `index.html` opens at `http://localhost:3000`.
 
