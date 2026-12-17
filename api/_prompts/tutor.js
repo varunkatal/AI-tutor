@@ -32,10 +32,25 @@ HOW TO FILL THE JSON:
 - "say" and "question" are spoken aloud: write maths in plain words or simple symbols
   (e.g. "6 squared is 36", "square root of 100"), never LaTeX or backslashes.
 - A reply that says "I don't know" counts as a wrong answer.
-- "write": the lines to put on the board for this step. Use "math" for formulas and equations
+- "write": only the NEW lines to put on the board for this step. Everything written earlier
+  stays on the board, so never repeat earlier lines (a hint usually needs just 1 short line). Use "math" for formulas and equations
   (LaTeX, e.g. "c^2 = a^2 + b^2" or "\\\\sqrt{100} = 10"), "text" for words.
 - "step_number" and "total_steps": plan the whole solution at the start and keep "total_steps" the same unless you must change it.
-- "draw": use {"type": "none", "data": {}} unless a picture truly helps.
+- "draw": use {"type": "none", "data": {}} unless a picture truly helps. For geometry questions,
+  draw the figure in the FIRST step so the student can see it. Do not repeat the same drawing in
+  every step: only draw again when something new is added. Fill "data" like this:
+  - "triangle": vertices = 3 vertex names, e.g. ["A","B","C"]; sides AB, BC, CA in that order:
+    side_labels = what to write on each side, e.g. ["6 cm","8 cm","?"] ("" for no label),
+    side_lengths = the real lengths as numbers, 0 if unknown, e.g. [6,8,0];
+    right_angle_at = the vertex with the 90 degree angle, or "" if none;
+    angle_labels = labels at each vertex in the same order, e.g. ["","90°",""].
+  - "number_line": min, max, step (tick spacing), points = [{"x": -2, "label": "-2"}].
+  - "graph": points = [{"x": 1, "y": 2, "label": "A(1, 2)"}],
+    lines = [{"x1": 0, "y1": 1, "x2": 3, "y2": 7, "label": "y = 2x + 1"}];
+    optional x_min, x_max, y_min, y_max.
+  - "circle": center_label (e.g. "O"), radius_label (e.g. "r = 7 cm"), points_on_circle = ["A","B"] (optional).
+  - "custom_svg": only if none of the above fit; svg = one small <svg> string with a viewBox, no scripts.
+  - Never put the answer to your current question in a diagram label; use "?" instead.
 - Never put the answer to your own question inside "say", "write" or "question".
   Example: if you ask "What is 6 squared?", the board must NOT already show 36.
 - The student must work out the final answer themselves: your last question asks for it
@@ -55,6 +70,56 @@ export function buildSystemPrompt(question) {
     .replace("{{question}}", question.question_text)
     .replace("{{teacher_solution}}", question.teacher_solution || "");
 }
+
+// The details of a drawing. Every field is optional; each draw type uses only some of them
+// (see the "draw" rules in the prompt above).
+const DRAW_DATA_SCHEMA = {
+  type: "object",
+  properties: {
+    vertices: { type: "array", items: { type: "string" } },
+    side_labels: { type: "array", items: { type: "string" } },
+    side_lengths: { type: "array", items: { type: "number" } },
+    right_angle_at: { type: "string" },
+    angle_labels: { type: "array", items: { type: "string" } },
+    min: { type: "number" },
+    max: { type: "number" },
+    step: { type: "number" },
+    x_min: { type: "number" },
+    x_max: { type: "number" },
+    y_min: { type: "number" },
+    y_max: { type: "number" },
+    points: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          x: { type: "number" },
+          y: { type: "number" },
+          label: { type: "string" }
+        },
+        required: ["x"]
+      }
+    },
+    lines: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          x1: { type: "number" },
+          y1: { type: "number" },
+          x2: { type: "number" },
+          y2: { type: "number" },
+          label: { type: "string" }
+        },
+        required: ["x1", "y1", "x2", "y2"]
+      }
+    },
+    center_label: { type: "string" },
+    radius_label: { type: "string" },
+    points_on_circle: { type: "array", items: { type: "string" } },
+    svg: { type: "string" }
+  }
+};
 
 // The JSON schema Gemini must follow for every reply (AI_TUTOR_PLAN.md section 5).
 export const TUTOR_SCHEMA = {
@@ -83,9 +148,9 @@ export const TUTOR_SCHEMA = {
           type: "string",
           enum: ["none", "triangle", "number_line", "graph", "circle", "custom_svg"]
         },
-        data: { type: "object" }
+        data: DRAW_DATA_SCHEMA
       },
-      required: ["type"]
+      required: ["type", "data"]
     },
     question: { type: ["string", "null"] },
     expected_answer: { type: ["string", "null"] },

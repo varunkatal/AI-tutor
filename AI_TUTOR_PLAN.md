@@ -311,17 +311,17 @@ ai-tutor/
 **Done when:** a full question can be solved hands-free on an Android phone in Chrome.
 
 ### Phase 3 – Handwritten whiteboard
-- [ ] `whiteboard.js` + `whiteboard.css`: dark green or white board, `Kalam` font, each line appears with a writing animation.
-- [ ] `math` lines rendered with KaTeX and revealed with the same animation.
-- [ ] Sync: a line starts writing when the voice starts; animation length roughly matches speech length.
-- [ ] Board keeps all previous steps (scrollable), like real notes.
+- [x] `whiteboard.js` + `whiteboard.css`: dark green or white board, `Kalam` font, each line appears with a writing animation.
+- [x] `math` lines rendered with KaTeX and revealed with the same animation.
+- [x] Sync: a line starts writing when the voice starts; animation length roughly matches speech length.
+- [x] Board keeps all previous steps (scrollable), like real notes.
 
 **Done when:** the board looks like a teacher writing while talking.
 
 ### Phase 4 – Diagrams
-- [ ] `diagram.js` builds SVG for `triangle` (labelled sides/angles), `number_line`, `graph` (points/lines), `circle`.
-- [ ] `custom_svg`: clean with DOMPurify before inserting.
-- [ ] Diagrams appear on the board next to the related step.
+- [x] `diagram.js` builds SVG for `triangle` (labelled sides/angles), `number_line`, `graph` (points/lines), `circle`.
+- [x] `custom_svg`: clean with DOMPurify before inserting.
+- [x] Diagrams appear on the board next to the related step.
 
 **Done when:** a Pythagoras question shows a correctly labelled right triangle.
 

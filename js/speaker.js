@@ -22,22 +22,25 @@ export function stopSpeaking() {
 }
 
 // Speaks a list of sentences one after another.
+// onStart (optional) is called the moment the voice actually starts.
 // Resolves true when everything was spoken, or false if stopSpeaking() cut it short.
-export async function speakAll(texts) {
+export async function speakAll(texts, { onStart } = {}) {
   if (!isSpeakerSupported()) return false;
   stopSpeaking();
   const myCount = speakCount;
+  let isFirst = true;
 
   for (const text of texts) {
     if (!text) continue;
-    await speakOne(text);
+    await speakOne(text, isFirst ? onStart : null);
+    isFirst = false;
     if (speakCount !== myCount) return false; // stopped while speaking
   }
   return true;
 }
 
 // Speaks one sentence and waits until it is finished.
-async function speakOne(text) {
+async function speakOne(text, onStart) {
   const lang = hasHindiLetters(text) ? "hi-IN" : "en-IN";
   const voice = await findVoice(lang);
 
@@ -46,6 +49,7 @@ async function speakOne(text) {
     utterance.lang = lang;
     utterance.rate = rate;
     if (voice) utterance.voice = voice;
+    if (onStart) utterance.onstart = () => onStart();
     utterance.onend = () => resolve();
     utterance.onerror = () => resolve(); // e.g. stopped by stopSpeaking()
     window.speechSynthesis.speak(utterance);

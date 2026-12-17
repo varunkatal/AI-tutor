@@ -1,1 +1,152 @@
-/* Whiteboard look and writing animation. Built in Phase 3. */
+/* The green chalkboard, its handwriting, and the chalk-style diagrams. */
+:root {
+  --board-bg: #1f4d3a;
+  --board-frame: #8b5a2b;
+  --chalk: #f8f8f2;
+  --chalk-yellow: #fde68a;
+  --chalk-pink: #f9a8d4;
+  --chalk-faint: rgba(248, 248, 242, 0.15);
+  --font-hand: "Kalam", "Caveat", cursive;
+}
+
+/* The board stays at the top of the screen while the chat scrolls underneath. */
+.board {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  max-height: 45vh;
+  min-height: 160px;
+  overflow-y: auto;
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: var(--board-bg);
+  color: var(--chalk);
+  border: 8px solid var(--board-frame);
+  border-radius: var(--radius);
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.board-empty {
+  margin: 0;
+  opacity: 0.6;
+}
+
+.board-step {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed var(--chalk-faint);
+}
+
+.board-step:last-child {
+  border-bottom: none;
+}
+
+.board-step-title {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--chalk-yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Hints are written in pink chalk. */
+.board-step.is-hint .board-line {
+  color: var(--chalk-pink);
+}
+
+.board-line {
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Hidden until the writing animation reaches it. */
+.board-hidden {
+  visibility: hidden;
+}
+
+/* KaTeX maths in chalk colour, a little bigger than the text. */
+.board-math {
+  font-size: 1.15em;
+  padding: 2px 0;
+  overflow-x: auto;
+}
+
+.board-math .katex {
+  color: var(--chalk);
+}
+
+/* ---------- Diagrams ---------- */
+.board-diagram {
+  margin: 8px auto 4px;
+  max-width: 340px;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.diagram-stroke {
+  stroke: var(--chalk);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.diagram-thin {
+  stroke-width: 1.5;
+}
+
+.diagram-shape {
+  fill: rgba(248, 248, 242, 0.05);
+}
+
+.diagram-graph-line {
+  stroke: var(--chalk-yellow);
+}
+
+.diagram-grid {
+  stroke: var(--chalk-faint);
+  stroke-width: 1;
+}
+
+.diagram-dot {
+  fill: var(--chalk-yellow);
+}
+
+.diagram-label {
+  fill: var(--chalk-yellow);
+  font-family: var(--font-hand);
+  font-size: 16px;
+}
+
+.diagram-vertex {
+  fill: var(--chalk);
+  font-weight: 700;
+}
+
+.diagram-angle {
+  font-size: 13px;
+}
+
+.diagram-small {
+  font-size: 13px;
+  fill: var(--chalk);
+}
+
+.diagram-tiny {
+  font-size: 10px;
+  fill: var(--chalk);
+  opacity: 0.8;
+}
+
+/* AI-made SVGs: force chalk colours so they are visible on the green board. */
+.diagram-custom {
+  color: var(--chalk);
+  stroke: var(--chalk);
+}

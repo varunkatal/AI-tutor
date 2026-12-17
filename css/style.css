@@ -13,6 +13,11 @@
   box-sizing: border-box;
 }
 
+/* Anything with the "hidden" attribute stays hidden, even if a class gives it a display value. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

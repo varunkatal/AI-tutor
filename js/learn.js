@@ -4,6 +4,12 @@
 import { askTutor } from "./tutor-api.js";
 import { isMicSupported, isListening, startListening, stopListening } from "./mic.js";
 import { isSpeakerSupported, speakAll, stopSpeaking, setRate } from "./speaker.js";
+import { initBoard, clearBoard, prepareStep } from "./whiteboard.js";
+
+// If the voice has not started this long after a reply arrives, write on the board anyway.
+const BOARD_FALLBACK_MS = 1500;
+// About how many words the voice says per second at 1x speed (used to time the writing).
+const WORDS_PER_SECOND = 2.5;
 
 // Phase 1 uses one hard-coded question. Later questions come from the database.
 const SAMPLE_QUESTION = {
@@ -62,6 +68,7 @@ async function sendMessage(studentMessage, showInChat = true) {
 
   history.push({ role: "student", text: studentMessage });
   history.push({ role: "tutor", text: JSON.stringify(reply) });
+  const playStep = prepareStep(reply);
   addTutorBubble(reply);
   updateProgress(reply);
   if (reply.mode === "complete") {
@@ -69,17 +76,31 @@ async function sendMessage(studentMessage, showInChat = true) {
   }
   setBusy(false);
 
-  await speakReplyThenListen(reply);
+  await speakReplyThenListen(reply, playStep);
 }
 
-// Reads the tutor's reply aloud, then turns the mic on for the answer (if that option is on).
-async function speakReplyThenListen(reply) {
+// Reads the tutor's reply aloud while the board writes the step, then turns the mic on
+// for the answer (if that option is on).
+async function speakReplyThenListen(reply, playStep) {
+  const writingMs = estimateSpeechMs(reply.say);
+  // Start writing when the voice starts; if the voice is slow or blocked, start anyway.
+  setTimeout(() => playStep(writingMs), isSpeakerSupported() ? BOARD_FALLBACK_MS : 0);
+
   // If this browser cannot speak, skip straight to listening.
-  const finished = isSpeakerSupported() ? await speakAll([reply.say, reply.question]) : true;
+  const finished = isSpeakerSupported()
+    ? await speakAll([reply.say, reply.question], { onStart: () => playStep(writingMs) })
+    : true;
   const shouldListen = finished && autoMic.checked && reply.question && !lessonFinished && isMicSupported();
   if (shouldListen && !isBusy) {
     beginListening();
   }
+}
+
+// Guesses how long the voice will take to say this text, in milliseconds.
+function estimateSpeechMs(text) {
+  const words = (text || "").split(/\s+/).filter(Boolean).length;
+  const rate = Number(speedSelect.value) || 1;
+  return Math.max((words / WORDS_PER_SECOND / rate) * 1000, 1200);
 }
 
 // ---------- Voice input ----------
@@ -150,7 +171,8 @@ function addStudentBubble(text) {
   scrollToBottom();
 }
 
-// Shows one tutor reply: what it says, the board lines, its question and a replay button.
+// Shows one tutor reply in the chat: what it says, its question and a replay button.
+// (The board lines and diagrams go on the whiteboard instead.)
 function addTutorBubble(reply) {
   const bubble = document.createElement("div");
   bubble.className = "bubble bubble-tutor";
@@ -159,16 +181,6 @@ function addTutorBubble(reply) {
   if (reply.is_correct === false) bubble.classList.add("is-wrong");
 
   bubble.appendChild(makeParagraph(reply.say, "tutor-say"));
-
-  if (reply.write.length > 0) {
-    const board = document.createElement("div");
-    board.className = "tutor-write";
-    for (const line of reply.write) {
-      const className = line.type === "math" ? "write-math" : "write-text";
-      board.appendChild(makeParagraph(line.content, className));
-    }
-    bubble.appendChild(board);
-  }
 
   if (reply.question) {
     bubble.appendChild(makeParagraph(reply.question, "tutor-question"));
@@ -279,6 +291,7 @@ function startLesson() {
   history = [];
   lessonFinished = false;
   chat.innerHTML = "";
+  clearBoard();
   stepProgress.textContent = "";
   startButton.hidden = true;
   restartButton.hidden = false;
@@ -289,6 +302,8 @@ function startLesson() {
 // Sets up the page when it opens.
 function init() {
   document.getElementById("question-text").textContent = SAMPLE_QUESTION.question_text;
+  initBoard(document.getElementById("board"));
+  clearBoard();
 
   speedSelect.value = localStorage.getItem("speechRate") || "1";
   handleSpeedChange();
