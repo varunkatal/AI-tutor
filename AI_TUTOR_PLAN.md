@@ -296,9 +296,9 @@ ai-tutor/
 
 ### Phase 1 – Text tutor (no voice, no board)
 > Decided 17 Dec 2026: the server builds the system prompt itself (the browser never sends it). Until Phase 6, Gemini checks answers from the conversation; `expected_answer` is still stripped before the reply reaches the browser.
-- [ ] `api/tutor.js` calls Gemini with the schema from section 5 and returns validated JSON.
-- [ ] `learn.html` + `learn.js`: hard-coded sample Class 9 maths question; shows `say`, `write` lines and `question` as plain text; text box to answer.
-- [ ] The step flow works: correct → next step; wrong → hint; 3 wrong → explain.
+- [x] `api/tutor.js` calls Gemini with the schema from section 5 and returns validated JSON.
+- [x] `learn.html` + `learn.js`: hard-coded sample Class 9 maths question; shows `say`, `write` lines and `question` as plain text; text box to answer.
+- [x] The step flow works: correct → next step; wrong → hint; 3 wrong → explain.
 
 **Done when:** a full question can be solved by chatting, and the AI never reveals the final answer early.
 

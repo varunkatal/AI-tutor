@@ -3,11 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Tutor</title>
+  <title>AI Tutor – Learn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- This screen is built in a later phase. -->
-  <p>Coming soon.</p>
+  <main class="page learn">
+    <header class="learn-header">
+      <p class="question-label">Class 9 · Maths</p>
+      <h1 id="question-text" class="question-text"></h1>
+      <p id="step-progress" class="step-progress"></p>
+    </header>
+
+    <section id="chat" class="chat" aria-live="polite"></section>
+
+    <p id="thinking" class="thinking" hidden>Tutor is thinking…</p>
+
+    <form id="answer-form" class="answer-form">
+      <input id="answer-input" class="answer-input" type="text" autocomplete="off"
+             placeholder="Type your answer or doubt…" maxlength="1000">
+      <button id="send-button" class="button" type="submit">Send</button>
+    </form>
+
+    <button id="restart-button" class="button button-secondary" type="button">Start again</button>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <script type="module" src="js/learn.js"></script>
 </body>
 </html>
