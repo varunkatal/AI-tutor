@@ -46,8 +46,9 @@ checks the answer, gives hints, and answers the student's own doubts mid-lesson.
 *.html            one file per screen (index, login, learn, teacher, teacher-new)
 css/              style.css (shared), whiteboard.css, teacher.css
 js/               one ES module per feature (learn, whiteboard, diagram, mic, speaker, notes-pdf, ...)
-api/              tutor.js (Vercel function) + prompts/tutor.js (system prompt + JSON schema)
-api/providers/    gemini.js (now). Keep AI calls here so another provider can be added later.
+api/              tutor.js (Vercel function) + _prompts/tutor.js (system prompt + JSON schema)
+api/_providers/   gemini.js (now). Keep AI calls here so another provider can be added later.
+                  Helper folders in /api start with `_` so Vercel does not turn them into public endpoints.
 supabase/         schema.sql
 assets/           mascot, icons
 ```

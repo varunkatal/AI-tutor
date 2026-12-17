@@ -162,7 +162,7 @@ export default async function handler(req, res) {
 
 ## 6. Tutor system prompt (starting version)
 
-Store this in `api/prompts/tutor.js` (server side) so it is easy to edit.
+Store this in `api/_prompts/tutor.js` (server side) so it is easy to edit.
 
 ```
 You are a friendly, patient tutor for Indian students in Class 8, 9 and 10 (CBSE/NCERT).
@@ -271,7 +271,9 @@ ai-tutor/
 │   └── teacher.js
 ├── api/
 │   ├── tutor.js              # Vercel function: calls Gemini, returns JSON
-│   └── prompts/tutor.js      # System prompt template + response schema
+│   ├── _prompts/tutor.js     # System prompt template + response schema
+│   └── _providers/gemini.js  # Gemini REST call
+│                             # (`_` = Vercel does not make these public endpoints)
 ├── assets/                   # Mascot, icons
 ├── supabase/schema.sql       # Section 7
 ├── .env.example
