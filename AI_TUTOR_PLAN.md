@@ -326,8 +326,9 @@ ai-tutor/
 **Done when:** a Pythagoras question shows a correctly labelled right triangle.
 
 ### Phase 5 – Photos and two-way doubts
-- [ ] Photo button (`<input type="file" accept="image/*" capture="environment">`); compress the image in the browser with a canvas, send as base64 to `/api/tutor`.
-- [ ] "I have a doubt" button: student asks anything mid-lesson → `answer_doubt` reply → lesson resumes at the same step.
+> Decided 18 Dec 2026: model `gemini-3.5-flash-lite` with `GEMINI_THINKING_LEVEL=medium` (without thinking it marked correct answers wrong ~50% of the time; ~8 s per reply). Board made full-height: most of the phone screen, left two-thirds on a laptop.
+- [x] Photo button (`<input type="file" accept="image/*" capture="environment">`); compress the image in the browser with a canvas, send as base64 to `/api/tutor`.
+- [x] "I have a doubt" button: student asks anything mid-lesson → `answer_doubt` reply → lesson resumes at the same step.
 
 **Done when:** a photo of a handwritten textbook question can be taught start to finish.
 

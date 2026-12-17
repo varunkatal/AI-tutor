@@ -251,3 +251,129 @@ body {
   padding: 4px 0 0;
   cursor: pointer;
 }
+
+/* ---------- Photos and doubts (Phase 5) ---------- */
+.icon-button {
+  padding: 12px;
+  flex-shrink: 0;
+}
+
+.question-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+}
+
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  background: #eef2ff;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+}
+
+.attachment img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.attachment span {
+  flex: 1;
+}
+
+.attachment-remove {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.doubt-button {
+  margin-bottom: 8px;
+  background: #f59e0b;
+}
+
+/* Doubt mode is on: the next message is a doubt, not an answer. */
+.doubt-button[aria-pressed="true"] {
+  background: #b45309;
+  box-shadow: 0 0 0 3px #fde68a;
+}
+
+.bubble-student img {
+  display: block;
+  max-width: 160px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.bubble-doubt {
+  background: #fef3c7;
+}
+
+/* ---------- Tutor screen layout: a big board (Phase 5) ---------- */
+
+/* Phone: the board fills most of the screen at the top; the answer box sticks to the bottom. */
+.learn {
+  max-width: 1280px;
+}
+
+.board-wrap {
+  height: 58vh;
+  height: 58dvh; /* "dvh" ignores the phone's address bar; older browsers use the line above */
+  margin: 0 -8px 12px;
+}
+
+.learn .answer-form {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 8px 0;
+  margin-bottom: 0;
+  background: var(--color-bg);
+}
+
+/* Laptop / tablet: board on the left (two-thirds, full height), everything else on the right. */
+@media (min-width: 900px) {
+  .learn {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .board-wrap {
+    top: 16px;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    margin: 0;
+  }
+
+  .board {
+    font-size: 1.5rem;
+  }
+}
+
+/* The question is written at the top of the board, so the side copy is not needed. */
+.learn .question-text {
+  display: none;
+}
+
+.board-wrap .start-button {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  /* Bigger diagrams on the big laptop board. */
+  .board-diagram {
+    max-width: 480px;
+  }
+}

@@ -26,6 +26,9 @@ HOW TO FILL THE JSON:
   - "hint": the student answered wrongly; give a hint and ask the same question again.
   - "explain": the student got the same step wrong 3 times; explain that step fully, then ask the next question.
   - "answer_doubt": the student asked their own doubt; answer it, then repeat the question you were waiting on.
+    Messages starting with "(My own doubt)" are always doubts, never answers: use "answer_doubt",
+    keep the same step_number, and set is_correct to null.
+- If the student sends a photo (for example of their working), look at it carefully and use it in your reply.
   - "complete": the whole question is solved; congratulate the student and sum up. "question" must be null.
 - "is_correct": true or false when you are replying to the student's answer to your question; otherwise null.
 - "expected_answer": the correct answer to YOUR question (short). It is hidden from the student. Null if "question" is null.
@@ -61,6 +64,31 @@ Class level: {{class_level}}
 Subject: {{subject}}
 Question: {{question}}
 Teacher's solution (may be empty): {{teacher_solution}}`;
+
+// Instructions for reading a question from a photo (used before the lesson starts).
+export const READ_PHOTO_PROMPT = `You read photos of school questions for Indian students in Class 8, 9 and 10 (CBSE/NCERT).
+The photo may be printed or handwritten, tilted, or show several questions.
+- Copy ONE full question exactly as written. If several are shown, pick the one that is circled,
+  marked or highlighted; otherwise the first complete one.
+- If the question has a figure, add a short description of it in square brackets with every label
+  and measurement, e.g. [Figure: right triangle ABC, right angle at B, AB = 6 cm, BC = 8 cm].
+- Write maths in plain text (e.g. x^2, sqrt(5), 3/4).
+- subject: "Maths" or "Science" (or "Other" if it is neither).
+- class_level: your best guess of 8, 9 or 10.
+- If there is no readable question in the photo, set found to false and explain briefly in problem.`;
+
+// The shape of the reply when reading a photo.
+export const READ_PHOTO_SCHEMA = {
+  type: "object",
+  properties: {
+    found: { type: "boolean" },
+    question_text: { type: "string" },
+    subject: { type: "string", enum: ["Maths", "Science", "Other"] },
+    class_level: { type: "integer", enum: [8, 9, 10] },
+    problem: { type: "string" }
+  },
+  required: ["found", "question_text", "subject", "class_level"]
+};
 
 // Fills the template with the details of one question and returns the finished prompt.
 export function buildSystemPrompt(question) {

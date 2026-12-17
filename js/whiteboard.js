@@ -17,9 +17,15 @@ export function initBoard(element) {
   board = element;
 }
 
-// Wipes the board clean (used when the lesson restarts).
-export function clearBoard() {
+// Wipes the board clean and writes the question at the top (used when a lesson starts).
+export function clearBoard(questionText) {
   board.innerHTML = "";
+  if (questionText) {
+    const question = document.createElement("p");
+    question.className = "board-question";
+    question.textContent = "Q: " + questionText;
+    board.appendChild(question);
+  }
   board.appendChild(makeEmptyMessage());
 }
 

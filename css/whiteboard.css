@@ -9,15 +9,18 @@
   --font-hand: "Kalam", "Caveat", cursive;
 }
 
-/* The board stays at the top of the screen while the chat scrolls underneath. */
-.board {
+/* The board takes most of the screen and stays at the top while the chat scrolls underneath.
+   (Sizes for phone and laptop are set in the "Tutor screen layout" part of style.css.) */
+.board-wrap {
   position: sticky;
   top: 0;
-  z-index: 1;
-  max-height: 45vh;
-  min-height: 160px;
+  z-index: 2;
+}
+
+.board {
+  position: relative; /* line positions are measured from the board (for auto-scrolling) */
+  height: 100%;
   overflow-y: auto;
-  margin: 12px 0;
   padding: 12px 16px;
   background: var(--board-bg);
   color: var(--chalk);
@@ -31,6 +34,26 @@
 .board-empty {
   margin: 0;
   opacity: 0.6;
+}
+
+/* The question, written at the top of the board like a teacher does. */
+.board-question {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--chalk-faint);
+  color: var(--chalk-yellow);
+}
+
+/* The Start button sits in the middle of the board until the lesson starts. */
+.board-wrap .start-button {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  margin: 0;
+  padding: 16px 28px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 .board-step {

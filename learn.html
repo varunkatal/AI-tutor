@@ -16,52 +16,70 @@
 </head>
 <body>
   <main class="page learn">
-    <header class="learn-header">
-      <p class="question-label">Class 9 · Maths</p>
-      <h1 id="question-text" class="question-text"></h1>
-      <p id="step-progress" class="step-progress"></p>
-    </header>
+    <!-- The whiteboard: the tutor writes each step here. It takes most of the screen. -->
+    <div class="board-wrap">
+      <section id="board" class="board" aria-label="Whiteboard"></section>
+      <button id="start-button" class="button start-button" type="button">▶ Start lesson</button>
+    </div>
 
-    <!-- Voice controls: language for the mic, speaking speed, stop, auto-mic -->
-    <section class="voice-controls" aria-label="Voice settings">
-      <div class="toggle-group" role="group" aria-label="Mic language">
-        <button type="button" class="toggle" data-lang="en-IN">English</button>
-        <button type="button" class="toggle" data-lang="hi-IN">हिंदी</button>
+    <!-- Everything else: the question, voice settings, chat and the answer box -->
+    <div class="learn-side">
+      <header class="learn-header">
+        <p id="question-label" class="question-label"></p>
+        <h1 id="question-text" class="question-text"></h1>
+        <img id="question-photo" class="question-photo" alt="Photo of the question" hidden>
+        <p id="step-progress" class="step-progress"></p>
+        <button id="photo-question-button" type="button" class="button button-small button-secondary">📷 New question from photo</button>
+        <input id="photo-question-input" type="file" accept="image/*" capture="environment" hidden>
+      </header>
+
+      <!-- Voice controls: language for the mic, speaking speed, stop, auto-mic -->
+      <section class="voice-controls" aria-label="Voice settings">
+        <div class="toggle-group" role="group" aria-label="Mic language">
+          <button type="button" class="toggle" data-lang="en-IN">English</button>
+          <button type="button" class="toggle" data-lang="hi-IN">हिंदी</button>
+        </div>
+        <label class="speed-label">
+          Speed
+          <select id="speed-select">
+            <option value="0.8">0.8x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.2">1.2x</option>
+          </select>
+        </label>
+        <button id="stop-button" type="button" class="button button-small button-secondary">■ Stop voice</button>
+        <label class="auto-mic-label">
+          <input id="auto-mic" type="checkbox" checked>
+          Mic on after each question
+        </label>
+      </section>
+
+      <p id="voice-warning" class="voice-warning" hidden></p>
+
+      <section id="chat" class="chat" aria-live="polite"></section>
+
+      <p id="thinking" class="thinking" hidden>Tutor is thinking…</p>
+
+      <!-- A photo waiting to be sent with the next message -->
+      <div id="attachment" class="attachment" hidden>
+        <img id="attachment-preview" alt="Photo to send">
+        <span>Photo will be sent with your message</span>
+        <button id="attachment-remove" type="button" class="attachment-remove" aria-label="Remove photo">✕</button>
       </div>
-      <label class="speed-label">
-        Speed
-        <select id="speed-select">
-          <option value="0.8">0.8x</option>
-          <option value="1" selected>1x</option>
-          <option value="1.2">1.2x</option>
-        </select>
-      </label>
-      <button id="stop-button" type="button" class="button button-small button-secondary">■ Stop voice</button>
-      <label class="auto-mic-label">
-        <input id="auto-mic" type="checkbox" checked>
-        Mic on after each question
-      </label>
-    </section>
 
-    <p id="voice-warning" class="voice-warning" hidden></p>
+      <button id="doubt-button" class="button button-small doubt-button" type="button" aria-pressed="false" disabled>🙋 I have a doubt</button>
 
-    <!-- The whiteboard: the tutor writes each step here -->
-    <section id="board" class="board" aria-label="Whiteboard"></section>
+      <form id="answer-form" class="answer-form">
+        <button id="attach-button" class="button icon-button" type="button" aria-label="Add a photo" disabled>📎</button>
+        <input id="attach-input" type="file" accept="image/*" hidden>
+        <input id="answer-input" class="answer-input" type="text" autocomplete="off"
+               placeholder="Type or tap the mic…" maxlength="1000" disabled>
+        <button id="mic-button" class="button icon-button mic-button" type="button" aria-label="Speak your answer" disabled>🎤</button>
+        <button id="send-button" class="button" type="submit" disabled>Send</button>
+      </form>
 
-    <section id="chat" class="chat" aria-live="polite"></section>
-
-    <button id="start-button" class="button start-button" type="button">▶ Start lesson</button>
-
-    <p id="thinking" class="thinking" hidden>Tutor is thinking…</p>
-
-    <form id="answer-form" class="answer-form">
-      <input id="answer-input" class="answer-input" type="text" autocomplete="off"
-             placeholder="Type or tap the mic…" maxlength="1000" disabled>
-      <button id="mic-button" class="button mic-button" type="button" aria-label="Speak your answer" disabled>🎤</button>
-      <button id="send-button" class="button" type="submit" disabled>Send</button>
-    </form>
-
-    <button id="restart-button" class="button button-secondary" type="button" hidden>Start again</button>
+      <button id="restart-button" class="button button-secondary" type="button" hidden>Start again</button>
+    </div>
   </main>
 
   <div id="toast" class="toast" role="alert" hidden></div>

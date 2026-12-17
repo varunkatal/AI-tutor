@@ -17,11 +17,16 @@ export class ProviderError extends Error {
 
 // Turns our simple history items into the "contents" list Gemini expects.
 // Student messages become "user" turns; tutor replies become "model" turns.
+// A message may carry a photo: { mimeType, data } where data is base64 text.
 function toGeminiContents(messages) {
-  return messages.map((message) => ({
-    role: message.role === "tutor" ? "model" : "user",
-    parts: [{ text: message.text }]
-  }));
+  return messages.map((message) => {
+    const parts = [];
+    if (message.image) {
+      parts.push({ inlineData: { mimeType: message.image.mimeType, data: message.image.data } });
+    }
+    parts.push({ text: message.text });
+    return { role: message.role === "tutor" ? "model" : "user", parts };
+  });
 }
 
 // Sends one request to Gemini and returns the reply text (a JSON string).
@@ -41,6 +46,13 @@ export async function generateJson({ systemPrompt, messages, schema }) {
       responseJsonSchema: schema
     }
   };
+
+  // Optional: let the model "think" before answering (more careful, a bit slower).
+  // Set GEMINI_THINKING_LEVEL in .env to "low", "medium" or "high"; leave it empty to skip.
+  const thinkingLevel = (process.env.GEMINI_THINKING_LEVEL || "").trim();
+  if (thinkingLevel) {
+    body.generationConfig.thinkingConfig = { thinkingLevel };
+  }
 
   let response;
   try {
